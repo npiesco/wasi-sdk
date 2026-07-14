@@ -92,6 +92,10 @@ in compiling WebAssembly code. Supported CMake flags are:
   libraries as part of the build.
 * `-DWASI_SDK_EXCEPTIONS=ON` - whether to enable/disable support for C++
   exceptions, see [CppExceptions.md](./CppExceptions.md) for more information.
+* `-DWASI_SDK_EXCEPTION_MODEL=STANDARD` - select `STANDARD` WebAssembly
+  exception handling (the default) or the legacy Phase 3 `LEGACY` encoding for
+  exception-enabled C++ runtimes. The legacy encoding is useful for post-link
+  tools that translate old exception handling to the standard representation.
 * `-DWASI_SDK_TEST_HOST_TOOLCHAIN=ON` - test the host toolchain's wasi-libc and
   sysroot libraries, don't build or use fresh libraries for tests.
 * `-DWASI_SDK_TARGETS=..` - a list of targets to build, by default all WASI

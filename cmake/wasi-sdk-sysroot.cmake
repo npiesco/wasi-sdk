@@ -30,6 +30,8 @@ option(WASI_SDK_INCLUDE_TESTS "Whether or not to build tests by default" OFF)
 option(WASI_SDK_INSTALL_TO_CLANG_RESOURCE_DIR "Whether or not to modify the compiler's resource directory" OFF)
 option(WASI_SDK_LTO "Whether or not to build LTO assets" ON)
 set(WASI_SDK_EXCEPTIONS "${EXCEPTIONS_DEFAULT}" CACHE STRING "Whether or not C++ exceptions are enabled")
+set(WASI_SDK_EXCEPTION_MODEL "STANDARD" CACHE STRING "WebAssembly exception model for exception-enabled C++ runtimes")
+set_property(CACHE WASI_SDK_EXCEPTION_MODEL PROPERTY STRINGS STANDARD LEGACY)
 set(WASI_SDK_CPU_CFLAGS "-mcpu=lime1" CACHE STRING "CFLAGS to specify wasm features to enable")
 
 if ((WASI_SDK_EXCEPTIONS STREQUAL "DUAL") OR (WASI_SDK_EXCEPTIONS STREQUAL "ON"))
@@ -40,6 +42,14 @@ elseif(WASI_SDK_EXCEPTIONS STREQUAL "OFF")
   # No extra validation needed
 else()
   message(FATAL_ERROR "unknown WASI_SDK_EXCEPTIONS value ${WASI_SDK_EXCEPTIONS}, expected one of: OFF, ON, DUAL")
+endif()
+
+if(WASI_SDK_EXCEPTION_MODEL STREQUAL "STANDARD")
+  set(WASI_SDK_USE_LEGACY_EH false)
+elseif(WASI_SDK_EXCEPTION_MODEL STREQUAL "LEGACY")
+  set(WASI_SDK_USE_LEGACY_EH true)
+else()
+  message(FATAL_ERROR "unknown WASI_SDK_EXCEPTION_MODEL value ${WASI_SDK_EXCEPTION_MODEL}, expected one of: STANDARD, LEGACY")
 endif()
 
 set(wasi_tmp_install ${CMAKE_CURRENT_BINARY_DIR}/install)
@@ -276,7 +286,7 @@ function(define_libcxx_sub target target_suffix extra_target_flags extra_libdir_
     # a future endeavor.
     set(pic OFF)
     set(runtimes "libunwind;${runtimes}")
-    list(APPEND extra_flags -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false)
+    list(APPEND extra_flags -fwasm-exceptions -mllvm -wasm-use-legacy-eh=${WASI_SDK_USE_LEGACY_EH})
     if (WASI_SDK_EXCEPTIONS STREQUAL "DUAL")
       set(exnsuffix "/eh")
     endif()
